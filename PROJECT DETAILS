@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>WIM ProjectHub</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1a;
+    --surface: #111827;
+    --surface2: #1a2436;
+    --surface3: #1f2d42;
+    --border: #243047;
+    --border-light: #2d3d56;
+    --accent: #0ea5e9;
+    --accent2: #38bdf8;
+    --accent-glow: rgba(14,165,233,0.15);
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f97316;
+    --purple: #8b5cf6;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --safe-bottom: env(safe-area-inset-bottom, 16px);
+    --safe-top: env(safe-area-inset-top, 0px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  /* ─── TOP BAR ─── */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,15,26,0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: calc(var(--safe-top) + 12px) 16px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .topbar-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 15px; font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+    flex: 1;
+  }
+  .topbar-logo span { color: var(--text-dim); font-weight: 400; }
+  .topbar-btn {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background .15s;
+  }
+  .topbar-btn:active { background: var(--surface3); }
+
+  /* ─── NAV TABS ─── */
+  .nav-tabs {
+    display: flex; gap: 6px; padding: 10px 16px;
+    overflow-x: auto; scrollbar-width: none;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 500;
+    white-space: nowrap; cursor: pointer; transition: all .15s;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .nav-tab.active {
+    background: var(--accent); border-color: var(--accent);
+    color: #fff; font-weight: 600;
+  }
+  .nav-tab:active { opacity: .75; }
+
+  /* ─── MAIN ─── */
+  .main { padding: 16px; padding-bottom: calc(var(--safe-bottom) + 80px); }
+
+  /* ─── SUMMARY CARDS ─── */
+  .summary-strip {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    margin-bottom: 20px;
+  }
+  .sum-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px;
+  }
+  .sum-card.accent-card { border-color: rgba(14,165,233,0.4); background: rgba(14,165,233,0.07); }
+  .sum-card.gold-card { border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.07); }
+  .sum-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 6px; }
+  .sum-value { font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.2; }
+  .sum-value small { font-size: 10px; color: var(--text-dim); font-family: 'DM Sans', sans-serif; }
+  .sum-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+  /* ─── SECTION HEADER ─── */
+  .sec-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; margin-top: 6px;
+  }
+  .sec-title { font-size: 13px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.6px; }
+  .add-btn {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 20px;
+    padding: 6px 13px; font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: opacity .15s;
+  }
+  .add-btn:active { opacity: .8; }
+
+  /* ─── PROJECT CARD ─── */
+  .project-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: 12px;
+    overflow: hidden; transition: border-color .2s;
+  }
+  .project-card:active { border-color: var(--accent); }
+  .project-card-header {
+    padding: 14px 16px 12px;
+    display: flex; align-items: flex-start; gap: 12px;
+    cursor: pointer;
+  }
+  .project-icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: var(--accent-glow); border: 1px solid rgba(14,165,233,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .project-info { flex: 1; min-width: 0; }
+  .project-name { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .project-ref { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--accent); background: var(--accent-glow); padding: 2px 7px; border-radius: 4px; display: inline-block; }
+  .project-chevron { color: var(--text-muted); font-size: 16px; align-self: center; transition: transform .2s; }
+  .project-card.expanded .project-chevron { transform: rotate(90deg); }
+
+  .project-values {
+    padding: 0 16px 10px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .pv-item { background: var(--surface2); border-radius: var(--radius-sm); padding: 8px 10px; }
+  .pv-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+  .pv-val { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--text); font-weight: 700; }
+
+  .project-body { display: none; border-top: 1px solid var(--border); }
+  .project-card.expanded .project-body { display: block; }
+
+  .scope-list { padding: 12px 16px; }
+  .scope-item {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px;
+    margin-bottom: 8px; cursor: pointer;
+    transition: border-color .15s;
+  }
+  .scope-item:active { border-color: var(--accent); }
+  .scope-item-head { display: flex; align-items: center; gap: 10px; }
+  .scope-icon { font-size: 18px; }
+  .scope-name { font-size: 14px; font-weight: 600; flex: 1; }
+  .scope-badge { font-size: 11px; color: var(--text-muted); background: var(--surface3); padding: 2px 8px; border-radius: 10px; }
+  .scope-details { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); display: none; }
+  .scope-item.expanded .scope-details { display: block; }
+  
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .detail-cell { background: var(--surface3); border-radius: 6px; padding: 7px 9px; }
+  .detail-key { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 2px; }
+  .detail-val { font-size: 12px; font-weight: 600; font-family: 'Space Mono', monospace; color: var(--text); }
+
+  /* ─── TASKS ─── */
+  .task-filter-strip {
+    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    padding-bottom: 4px; margin-bottom: 14px;
+  }
+  .task-filter-strip::-webkit-scrollbar { display: none; }
+  .tf-chip {
+    padding: 5px 12px; border-radius: 16px; font-size: 12px; font-weight: 500;
+    white-space: nowrap; cursor: pointer; transition: all .15s;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .tf-chip.active { background: var(--surface2); border-color: var(--accent); color: var(--accent); }
+  .tf-chip:active { opacity: .75; }
+
+  .task-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: 10px;
+    padding: 13px 14px; display: flex; gap: 12px; align-items: flex-start;
+    transition: border-color .2s;
+  }
+  .task-card.done { opacity: .5; }
+  .task-check {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid var(--border-light);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; margin-top: 1px; transition: all .15s;
+  }
+  .task-check.checked { background: var(--green); border-color: var(--green); }
+  .task-check.checked::after { content: '✓'; font-size: 12px; color: #fff; font-weight: 700; }
+  .task-body { flex: 1; min-width: 0; }
+  .task-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .task-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .task-project { font-size: 11px; color: var(--accent); }
+  .task-scope { font-size: 11px; color: var(--text-muted); }
+  .priority-badge {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    padding: 2px 7px; border-radius: 4px;
+  }
+  .p-very-high { background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+  .p-high { background: rgba(249,115,22,0.15); color: #f97316; border: 1px solid rgba(249,115,22,0.3); }
+  .p-moderate { background: rgba(234,179,8,0.15); color: #eab308; border: 1px solid rgba(234,179,8,0.3); }
+  .p-low { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
+  .p-hold { background: rgba(148,163,184,0.12); color: #94a3b8; border: 1px solid rgba(148,163,184,0.2); }
+
+  .task-date { font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ─── BOTTOM FAB ─── */
+  .fab {
+    position: fixed; bottom: calc(var(--safe-bottom) + 16px); right: 20px;
+    width: 54px; height: 54px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 4px 20px rgba(14,165,233,0.45);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; color: #fff; cursor: pointer; z-index: 200;
+    transition: transform .15s, box-shadow .15s;
+    border: none;
+  }
+  .fab:active { transform: scale(0.93); box-shadow: 0 2px 10px rgba(14,165,233,0.3); }
+
+  /* ─── MODALS ─── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: 20px 20px 0 0;
+    width: 100%; max-height: 92dvh; overflow-y: auto;
+    padding: 0 0 calc(var(--safe-bottom) + 20px);
+    animation: slideUp .25s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal-handle {
+    width: 40px; height: 4px; background: var(--border-light);
+    border-radius: 2px; margin: 12px auto 4px; 
+  }
+  .modal-header {
+    padding: 14px 18px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; background: var(--surface); z-index: 1;
+  }
+  .modal-title { font-size: 17px; font-weight: 700; }
+  .modal-close {
+    width: 30px; height: 30px; border-radius: 50%; background: var(--surface2);
+    border: none; color: var(--text-dim); font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .modal-body { padding: 18px; }
+
+  /* ─── FORM FIELDS ─── */
+  .field-group { margin-bottom: 16px; }
+  .field-label { font-size: 12px; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 7px; display: block; }
+  .field-input {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px 14px;
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px;
+    outline: none; transition: border-color .15s;
+    -webkit-appearance: none; appearance: none;
+  }
+  .field-input:focus { border-color: var(--accent); }
+  .field-input::placeholder { color: var(--text-muted); }
+  select.field-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+  textarea.field-input { resize: none; min-height: 80px; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .scope-picker {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px;
+  }
+  .scope-opt {
+    background: var(--surface2); border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); padding: 10px 6px;
+    text-align: center; cursor: pointer; transition: all .15s;
+  }
+  .scope-opt .so-icon { font-size: 22px; margin-bottom: 4px; }
+  .scope-opt .so-name { font-size: 10px; font-weight: 600; color: var(--text-dim); line-height: 1.2; }
+  .scope-opt.selected { border-color: var(--accent); background: var(--accent-glow); }
+  .scope-opt.selected .so-name { color: var(--accent); }
+
+  .btn-primary {
+    width: 100%; background: var(--accent); color: #fff;
+    border: none; border-radius: var(--radius-sm); padding: 14px;
+    font-size: 16px; font-weight: 700; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; transition: opacity .15s; margin-top: 8px;
+  }
+  .btn-primary:active { opacity: .85; }
+  .btn-secondary {
+    width: 100%; background: var(--surface2); color: var(--text);
+    border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 13px;
+    font-size: 15px; font-weight: 600; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; transition: opacity .15s; margin-top: 8px;
+  }
+  .btn-secondary:active { opacity: .75; }
+  .btn-danger {
+    width: 100%; background: rgba(239,68,68,0.1); color: #ef4444;
+    border: 1px solid rgba(239,68,68,0.3); border-radius: var(--radius-sm); padding: 13px;
+    font-size: 15px; font-weight: 600; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; margin-top: 8px;
+  }
+
+  .section-divider { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin: 18px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+
+  /* Priority selector */
+  .priority-selector { display: flex; flex-direction: column; gap: 8px; }
+  .priority-option {
+    padding: 11px 14px; border-radius: var(--radius-sm); cursor: pointer;
+    border: 1.5px solid var(--border); background: var(--surface2);
+    display: flex; align-items: center; gap: 10px; transition: all .15s;
+  }
+  .priority-option .po-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .priority-option .po-label { font-size: 14px; font-weight: 500; }
+  .priority-option.selected { border-color: var(--accent); background: var(--accent-glow); }
+
+  /* Scope detail fields */
+  .scope-detail-fields { margin-top: 10px; }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center; padding: 50px 20px; color: var(--text-muted);
+  }
+  .empty-state .es-icon { font-size: 48px; margin-bottom: 12px; opacity: .4; }
+  .empty-state .es-text { font-size: 15px; }
+  .empty-state .es-sub { font-size: 13px; margin-top: 6px; opacity: .6; }
+
+  /* Action sheet */
+  .action-item {
+    padding: 14px 18px; display: flex; align-items: center; gap: 12px;
+    cursor: pointer; border-bottom: 1px solid var(--border); color: var(--text);
+    font-size: 15px; font-weight: 500;
+  }
+  .action-item:active { background: var(--surface2); }
+  .action-item .ai-icon { font-size: 20px; width: 28px; text-align: center; }
+  .action-item.danger { color: var(--red); }
+
+  /* Tabs inside project */
+  .inner-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); }
+  .inner-tab {
+    flex: 1; padding: 10px; text-align: center; font-size: 13px; font-weight: 600;
+    color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent;
+    transition: all .15s;
+  }
+  .inner-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .inner-panel { display: none; padding: 12px 16px; }
+  .inner-panel.active { display: block; }
+
+  /* Tag */
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .tag-scope { background: rgba(139,92,246,0.15); color: #8b5cf6; border: 1px solid rgba(139,92,246,0.3); }
+  .tag-project { background: rgba(14,165,233,0.12); color: var(--accent); border: 1px solid rgba(14,165,233,0.25); }
+
+  /* Counter badge on tabs */
+  .tab-count {
+    background: var(--accent); color: #fff; font-size: 10px; font-weight: 700;
+    width: 18px; height: 18px; border-radius: 50%; display: inline-flex;
+    align-items: center; justify-content: center; margin-left: 5px;
+  }
+
+  /* Add scope custom input */
+  .custom-scope-row { display: flex; gap: 8px; margin-top: 8px; }
+  .custom-scope-row .field-input { flex: 1; }
+  .custom-scope-row .add-btn { white-space: nowrap; padding: 12px 16px; border-radius: var(--radius-sm); }
+
+  /* Scope fields config */
+  .scope-params-section { margin-top: 14px; }
+  .param-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .param-row .field-input { flex: 1; }
+  .param-remove { width: 36px; height: 36px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); border-radius: var(--radius-sm); color: var(--red); font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; align-self: center; }
+
+  .stats-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .stat-pill { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px; font-size: 12px; color: var(--text-dim); }
+  .stat-pill strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">WIM <span>ProjectHub</span></div>
+  <div class="topbar-btn" onclick="exportData()">⬆</div>
+  <div class="topbar-btn" onclick="importData()">⬇</div>
+</div>
+
+<!-- NAV TABS -->
+<div class="nav-tabs" id="navTabs">
+  <div class="nav-tab active" data-tab="projects" onclick="switchTab('projects',this)">Projects</div>
+  <div class="nav-tab" data-tab="tasks" onclick="switchTab('tasks',this)">Tasks</div>
+  <div class="nav-tab" data-tab="summary" onclick="switchTab('summary',this)">Summary</div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="mainContent"></div>
+
+<!-- FAB -->
+<button class="fab" id="fabBtn" onclick="fabAction()">＋</button>
+
+<!-- ─── MODAL: Add/Edit Project ─── -->
+<div class="modal-overlay" id="projectModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="projectModalTitle">New Project</div>
+      <button class="modal-close" onclick="closeModal('projectModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label class="field-label">Project Name *</label>
+        <input type="text" class="field-input" id="pName" placeholder="e.g. Sobha One Residential">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Project Ref No *</label>
+        <input type="text" class="field-input" id="pRef" placeholder="e.g. WME20251033">
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Total Project Value (AED)</label>
+          <input type="number" class="field-input" id="pTotal" placeholder="0.00">
+        </div>
+        <div class="field-group">
+          <label class="field-label">MEP Value (AED)</label>
+          <input type="number" class="field-input" id="pMep" placeholder="0.00">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Client / Developer</label>
+        <input type="text" class="field-input" id="pClient" placeholder="e.g. Sobha Realty">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Location / Site</label>
+        <input type="text" class="field-input" id="pLocation" placeholder="e.g. Dubai, UAE">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Status</label>
+        <select class="field-input" id="pStatus">
+          <option value="Active">Active</option>
+          <option value="On Hold">On Hold</option>
+          <option value="Completed">Completed</option>
+          <option value="Tender">Tender / Bidding</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Notes</label>
+        <textarea class="field-input" id="pNotes" placeholder="Any additional notes..."></textarea>
+      </div>
+      <button class="btn-primary" onclick="saveProject()">Save Project</button>
+      <button class="btn-secondary" onclick="closeModal('projectModal')">Cancel</button>
+      <button class="btn-danger" id="pDeleteBtn" style="display:none" onclick="deleteProjectConfirm()">Delete Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MODAL: Add Scope ─── -->
+<div class="modal-overlay" id="scopeModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">Add Scope</div>
+      <button class="modal-close" onclick="closeModal('scopeModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label class="field-label">Select Scope Type</label>
+        <div class="scope-picker" id="scopePicker">
+          <div class="scope-opt" data-scope="Swimming Pool" onclick="selectScope(this)"><div class="so-icon">🏊</div><div class="so-name">Swimming Pool</div></div>
+          <div class="scope-opt" data-scope="Kids Pool" onclick="selectScope(this)"><div class="so-icon">👶</div><div class="so-name">Kids Pool</div></div>
+          <div class="scope-opt" data-scope="Jacuzzi" onclick="selectScope(this)"><div class="so-icon">♨️</div><div class="so-name">Jacuzzi</div></div>
+          <div class="scope-opt" data-scope="Sunken Seat" onclick="selectScope(this)"><div class="so-icon">🪑</div><div class="so-name">Sunken Seat</div></div>
+          <div class="scope-opt" data-scope="Splash Pad" onclick="selectScope(this)"><div class="so-icon">💦</div><div class="so-name">Splash Pad</div></div>
+          <div class="scope-opt" data-scope="Water Feature" onclick="selectScope(this)"><div class="so-icon">⛲</div><div class="so-name">Water Feature</div></div>
+          <div class="scope-opt" data-scope="Plunge Pool" onclick="selectScope(this)"><div class="so-icon">🫧</div><div class="so-name">Plunge Pool</div></div>
+          <div class="scope-opt" data-scope="Wading Pool" onclick="selectScope(this)"><div class="so-icon">🌊</div><div class="so-name">Wading Pool</div></div>
+          <div class="scope-opt" data-scope="Overflow Channel" onclick="selectScope(this)"><div class="so-icon">🔄</div><div class="so-name">Overflow Channel</div></div>
+        </div>
+        <div class="custom-scope-row">
+          <input type="text" class="field-input" id="customScopeInput" placeholder="Other scope name...">
+          <div class="add-btn" onclick="addCustomScope()">+ Add</div>
+        </div>
+      </div>
+
+      <div id="scopeParamsSection" style="display:none">
+        <div class="section-divider" id="scopeParamsTitle">Scope Details</div>
+        <div id="scopeParamFields"></div>
+      </div>
+
+      <button class="btn-primary" onclick="saveScope()">Add Scope</button>
+      <button class="btn-secondary" onclick="closeModal('scopeModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MODAL: Scope Details Edit ─── -->
+<div class="modal-overlay" id="scopeDetailModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="scopeDetailTitle">Scope Details</div>
+      <button class="modal-close" onclick="closeModal('scopeDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="scopeDetailBody"></div>
+  </div>
+</div>
+
+<!-- ─── MODAL: Add/Edit Task ─── -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="taskModalTitle">New Task</div>
+      <button class="modal-close" onclick="closeModal('taskModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label class="field-label">Task Title *</label>
+        <input type="text" class="field-input" id="tTitle" placeholder="e.g. Submit pump submittal">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Project *</label>
+        <select class="field-input" id="tProject" onchange="updateTaskScopeOptions()"></select>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Scope (optional)</label>
+        <select class="field-input" id="tScope"></select>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Priority</label>
+        <div class="priority-selector">
+          <div class="priority-option selected" data-p="very-high" onclick="selectPriority(this)">
+            <div class="po-dot" style="background:#ef4444"></div>
+            <div class="po-label">Very High</div>
+          </div>
+          <div class="priority-option" data-p="high" onclick="selectPriority(this)">
+            <div class="po-dot" style="background:#f97316"></div>
+            <div class="po-label">High</div>
+          </div>
+          <div class="priority-option" data-p="moderate" onclick="selectPriority(this)">
+            <div class="po-dot" style="background:#eab308"></div>
+            <div class="po-label">Moderate</div>
+          </div>
+          <div class="priority-option" data-p="low" onclick="selectPriority(this)">
+            <div class="po-dot" style="background:#10b981"></div>
+            <div class="po-label">Low</div>
+          </div>
+          <div class="priority-option" data-p="hold" onclick="selectPriority(this)">
+            <div class="po-dot" style="background:#94a3b8"></div>
+            <div class="po-label">Can Be Hold for Now</div>
+          </div>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Due Date (optional)</label>
+        <input type="date" class="field-input" id="tDue">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Notes</label>
+        <textarea class="field-input" id="tNotes" placeholder="Task details..."></textarea>
+      </div>
+      <button class="btn-primary" onclick="saveTask()">Save Task</button>
+      <button class="btn-secondary" onclick="closeModal('taskModal')">Cancel</button>
+      <button class="btn-danger" id="tDeleteBtn" style="display:none" onclick="deleteTaskConfirm()">Delete Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MODAL: Action Sheet ─── -->
+<div class="modal-overlay" id="actionSheet">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-body" id="actionSheetBody" style="padding: 8px 0 8px;"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA LAYER
+// ══════════════════════════════════════════════
+const KEY = 'wim_projecthub_v2';
+let data = { projects: [], tasks: [] };
+let currentTab = 'projects';
+let editingProjectId = null;
+let editingTaskId = null;
+let scopeTargetProjectId = null;
+let selectedScopeType = null;
+let selectedPriority = 'very-high';
+let taskFilter = 'all';
+let editingScopeProjectId = null;
+let editingScopeId = null;
+
+const SCOPE_FIELDS = {
+  'Swimming Pool': [
+    {key:'area', label:'Area (m²)', type:'number'},
+    {key:'volume', label:'Volume (m³)', type:'number'},
+    {key:'turnover', label:'Turnover Period (hr)', type:'number'},
+    {key:'depth_min', label:'Min Depth (m)', type:'number'},
+    {key:'depth_max', label:'Max Depth (m)', type:'number'},
+    {key:'finish', label:'Pool Finish', type:'text'},
+    {key:'pool_type', label:'Pool Type', type:'text'},
+  ],
+  'Kids Pool': [
+    {key:'area', label:'Area (m²)', type:'number'},
+    {key:'volume', label:'Volume (m³)', type:'number'},
+    {key:'turnover', label:'Turnover Period (hr)', type:'number'},
+    {key:'max_depth', label:'Max Depth (m)', type:'number'},
+    {key:'finish', label:'Pool Finish', type:'text'},
+  ],
+  'Jacuzzi': [
+    {key:'volume', label:'Volume (m³)', type:'number'},
+    {key:'jets', label:'No. of Jets', type:'number'},
+    {key:'seats', label:'Seating Capacity', type:'number'},
+    {key:'turnover', label:'Turnover Period (hr)', type:'number'},
+  ],
+  'Sunken Seat': [
+    {key:'area', label:'Area (m²)', type:'number'},
+    {key:'depth', label:'Water Depth (m)', type:'number'},
+    {key:'seats', label:'No. of Seats', type:'number'},
+  ],
+  'Splash Pad': [
+    {key:'area', label:'Area (m²)', type:'number'},
+    {key:'features', label:'No. of Features', type:'number'},
+    {key:'flow_rate', label:'Total Flow Rate (m³/hr)', type:'number'},
+    {key:'surface', label:'Surface Type', type:'text'},
+  ],
+  'Water Feature': [
+    {key:'type', label:'Feature Type', type:'text'},
+    {key:'flow_rate', label:'Flow Rate (m³/hr)', type:'number'},
+    {key:'height', label:'Height (m)', type:'number'},
+  ],
+  'Plunge Pool': [
+    {key:'volume', label:'Volume (m³)', type:'number'},
+    {key:'turnover', label:'Turnover Period (hr)', type:'number'},
+    {key:'temp', label:'Target Temp (°C)', type:'number'},
+  ],
+  'Wading Pool': [
+    {key:'area', label:'Area (m²)', type:'number'},
+    {key:'depth', label:'Depth (m)', type:'number'},
+    {key:'volume', label:'Volume (m³)', type:'number'},
+  ],
+  'Overflow Channel': [
+    {key:'length', label:'Length (m)', type:'number'},
+    {key:'width', label:'Width (m)', type:'number'},
+    {key:'volume', label:'Volume (m³)', type:'number'},
+  ],
+};
+
+const SCOPE_ICONS = {
+  'Swimming Pool':'🏊','Kids Pool':'👶','Jacuzzi':'♨️','Sunken Seat':'🪑',
+  'Splash Pad':'💦','Water Feature':'⛲','Plunge Pool':'🫧','Wading Pool':'🌊',
+  'Overflow Channel':'🔄'
+};
+
+function getScopeIcon(name) { return SCOPE_ICONS[name] || '🔧'; }
+
+function load() {
+  try { data = JSON.parse(localStorage.getItem(KEY)) || {projects:[],tasks:[]}; }
+  catch(e) { data = {projects:[],tasks:[]}; }
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(data)); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+function fmtAED(v) {
+  v = parseFloat(v)||0;
+  if(v>=1000000) return 'AED ' + (v/1000000).toFixed(2) + 'M';
+  if(v>=1000) return 'AED ' + (v/1000).toFixed(1) + 'K';
+  return 'AED ' + v.toLocaleString();
+}
+
+// ══════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════
+function render() {
+  const main = document.getElementById('mainContent');
+  if(currentTab === 'projects') main.innerHTML = renderProjects();
+  else if(currentTab === 'tasks') main.innerHTML = renderTasks();
+  else main.innerHTML = renderSummary();
+}
+
+// ─── PROJECTS TAB ───
+function renderProjects() {
+  const totalVal = data.projects.reduce((s,p)=>s+(parseFloat(p.total)||0),0);
+  const totalMEP = data.projects.reduce((s,p)=>s+(parseFloat(p.mep)||0),0);
+  const activeCount = data.projects.filter(p=>p.status==='Active').length;
+  const pendingTasks = data.tasks.filter(t=>!t.done).length;
+
+  let html = `
+  <div class="summary-strip">
+    <div class="sum-card accent-card">
+      <div class="sum-label">Total Portfolio</div>
+      <div class="sum-value">${fmtAED(totalVal)}</div>
+      <div class="sum-sub">${data.projects.length} project${data.projects.length!==1?'s':''} · ${activeCount} active</div>
+    </div>
+    <div class="sum-card gold-card">
+      <div class="sum-label">Total MEP Value</div>
+      <div class="sum-value">${fmtAED(totalMEP)}</div>
+      <div class="sum-sub">${pendingTasks} open tasks</div>
+    </div>
+  </div>
+  <div class="sec-header">
+    <div class="sec-title">Projects (${data.projects.length})</div>
+    <button class="add-btn" onclick="openProjectModal()">＋ New Project</button>
+  </div>`;
+
+  if(!data.projects.length) {
+    html += `<div class="empty-state"><div class="es-icon">🏗️</div><div class="es-text">No projects yet</div><div class="es-sub">Tap New Project to get started</div></div>`;
+  } else {
+    data.projects.forEach(p => { html += renderProjectCard(p); });
+  }
+  return html;
+}
+
+function renderProjectCard(p) {
+  const scopes = p.scopes||[];
+  const tasks = data.tasks.filter(t=>t.projectId===p.id);
+  const openTasks = tasks.filter(t=>!t.done).length;
+  const statusColors = {'Active':'var(--green)','On Hold':'var(--orange)','Completed':'var(--accent)','Tender':'var(--purple)'};
+  const col = statusColors[p.status]||'var(--text-muted)';
+
+  let html = `<div class="project-card" id="pcard-${p.id}">
+    <div class="project-card-header" onclick="toggleProject('${p.id}')">
+      <div class="project-icon">${p.scopes&&p.scopes.length ? getScopeIcon(p.scopes[0].type) : '🏗️'}</div>
+      <div class="project-info">
+        <div class="project-name">${p.name}</div>
+        <div style="display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap">
+          <div class="project-ref">${p.ref}</div>
+          <div style="font-size:11px;color:${col};font-weight:600">● ${p.status}</div>
+          ${openTasks>0?`<div style="font-size:11px;color:var(--orange)">${openTasks} task${openTasks>1?'s':''}</div>`:''}
+        </div>
+      </div>
+      <div class="project-chevron">›</div>
+    </div>
+    <div class="project-values">
+      <div class="pv-item"><div class="pv-label">Project Value</div><div class="pv-val">${fmtAED(p.total)}</div></div>
+      <div class="pv-item"><div class="pv-label">MEP Value</div><div class="pv-val">${fmtAED(p.mep)}</div></div>
+    </div>
+    <div class="project-body" id="pbody-${p.id}">
+      <div class="inner-tabs">
+        <div class="inner-tab active" id="itab-scopes-${p.id}" onclick="switchInnerTab('${p.id}','scopes')">Scopes <span style="color:var(--text-muted);font-weight:400">(${scopes.length})</span></div>
+        <div class="inner-tab" id="itab-tasks-${p.id}" onclick="switchInnerTab('${p.id}','tasks')">Tasks <span style="color:var(--text-muted);font-weight:400">(${tasks.length})</span></div>
+        <div class="inner-tab" id="itab-info-${p.id}" onclick="switchInnerTab('${p.id}','info')">Info</div>
+      </div>
+
+      <div class="inner-panel active" id="ipanel-scopes-${p.id}">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+          <button class="add-btn" style="font-size:11px" onclick="openScopeModal('${p.id}')">＋ Scope</button>
+        </div>
+        ${scopes.length ? scopes.map(s=>renderScopeItem(p.id,s)).join('') : '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px">No scopes added</div>'}
+      </div>
+
+      <div class="inner-panel" id="ipanel-tasks-${p.id}">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+          <button class="add-btn" style="font-size:11px" onclick="openTaskModalForProject('${p.id}')">＋ Task</button>
+        </div>
+        ${tasks.length ? tasks.map(t=>renderMiniTask(t)).join('') : '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px">No tasks for this project</div>'}
+      </div>
+
+      <div class="inner-panel" id="ipanel-info-${p.id}">
+        ${renderProjectInfo(p)}
+      </div>
+    </div>
+  </div>`;
+  return html;
+}
+
+function renderScopeItem(projectId, s) {
+  const params = s.params || {};
+  const keys = Object.keys(params);
+  return `<div class="scope-item" id="si-${s.id}">
+    <div class="scope-item-head" onclick="toggleScopeItem('${s.id}')">
+      <div class="scope-icon">${getScopeIcon(s.type)}</div>
+      <div class="scope-name">${s.type}${s.customLabel?' · '+s.customLabel:''}</div>
+      <div style="display:flex;gap:6px;align-items:center">
+        ${keys.length ? `<div class="scope-badge">${keys.length} details</div>` : ''}
+        <div style="font-size:18px;color:var(--text-muted);transition:transform .2s" id="sc-chev-${s.id}">›</div>
+      </div>
+    </div>
+    <div class="scope-details" id="sdetail-${s.id}">
+      ${keys.length ? `<div class="detail-grid">${keys.map(k=>`<div class="detail-cell"><div class="detail-key">${k.replace(/_/g,' ')}</div><div class="detail-val">${params[k]||'—'}</div></div>`).join('')}</div>` : '<div style="color:var(--text-muted);font-size:13px;margin-bottom:10px">No details entered yet</div>'}
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="add-btn" style="font-size:11px;flex:1;justify-content:center" onclick="openScopeDetailModal('${projectId}','${s.id}')">✏ Edit Details</button>
+        <button style="flex:1;padding:8px;border-radius:8px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:var(--red);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif" onclick="deleteScope('${projectId}','${s.id}')">🗑 Remove</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderMiniTask(t) {
+  const pLabels = {'very-high':'Very High','high':'High','moderate':'Moderate','low':'Low','hold':'On Hold'};
+  return `<div class="task-card ${t.done?'done':''}" onclick="openEditTask('${t.id}')">
+    <div class="task-check ${t.done?'checked':''}" onclick="event.stopPropagation();toggleTask('${t.id}')"></div>
+    <div class="task-body">
+      <div class="task-title" style="${t.done?'text-decoration:line-through':''}">${t.title}</div>
+      <div class="task-meta">
+        <span class="priority-badge p-${t.priority}">${pLabels[t.priority]||t.priority}</span>
+        ${t.scope?`<span class="tag tag-scope">${t.scope}</span>`:''}
+      </div>
+      ${t.due?`<div class="task-date">📅 ${t.due}</div>`:''}
+    </div>
+  </div>`;
+}
+
+function renderProjectInfo(p) {
+  return `<div style="padding:4px 0">
+    ${p.client?`<div style="display:flex;gap:8px;margin-bottom:10px"><div style="font-size:12px;color:var(--text-muted);width:80px;flex-shrink:0">Client</div><div style="font-size:13px;font-weight:600">${p.client}</div></div>`:''}
+    ${p.location?`<div style="display:flex;gap:8px;margin-bottom:10px"><div style="font-size:12px;color:var(--text-muted);width:80px;flex-shrink:0">Location</div><div style="font-size:13px;font-weight:600">${p.location}</div></div>`:''}
+    ${p.notes?`<div style="background:var(--surface2);border-radius:8px;padding:10px;font-size:13px;color:var(--text-dim);margin-bottom:10px">${p.notes}</div>`:''}
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="add-btn" style="flex:1;justify-content:center;font-size:12px" onclick="openEditProject('${p.id}')">✏ Edit Project</button>
+    </div>
+  </div>`;
+}
+
+// ─── TASKS TAB ───
+function renderTasks() {
+  let filtered = [...data.tasks];
+  if(taskFilter==='pending') filtered = filtered.filter(t=>!t.done);
+  else if(taskFilter==='done') filtered = filtered.filter(t=>t.done);
+  else if(taskFilter==='very-high') filtered = filtered.filter(t=>t.priority==='very-high'&&!t.done);
+  else if(taskFilter==='high') filtered = filtered.filter(t=>t.priority==='high'&&!t.done);
+  else if(taskFilter==='hold') filtered = filtered.filter(t=>t.priority==='hold');
+
+  // Sort: pending first, then by priority
+  const pOrder = {'very-high':0,'high':1,'moderate':2,'low':3,'hold':4};
+  filtered.sort((a,b)=>{
+    if(a.done!==b.done) return a.done?1:-1;
+    return (pOrder[a.priority]||2)-(pOrder[b.priority]||2);
+  });
+
+  const pendingCount = data.tasks.filter(t=>!t.done).length;
+  const vhCount = data.tasks.filter(t=>t.priority==='very-high'&&!t.done).length;
+
+  const pLabels = {'very-high':'Very High','high':'High','moderate':'Moderate','low':'Low','hold':'On Hold'};
+
+  let html = `
+  <div class="task-filter-strip">
+    <div class="tf-chip ${taskFilter==='all'?'active':''}" onclick="setTaskFilter('all')">All (${data.tasks.length})</div>
+    <div class="tf-chip ${taskFilter==='pending'?'active':''}" onclick="setTaskFilter('pending')">Pending (${pendingCount})</div>
+    <div class="tf-chip ${taskFilter==='very-high'?'active':''}" onclick="setTaskFilter('very-high')">🔴 Very High (${vhCount})</div>
+    <div class="tf-chip ${taskFilter==='high'?'active':''}" onclick="setTaskFilter('high')">🟠 High</div>
+    <div class="tf-chip ${taskFilter==='hold'?'active':''}" onclick="setTaskFilter('hold')">⏸ On Hold</div>
+    <div class="tf-chip ${taskFilter==='done'?'active':''}" onclick="setTaskFilter('done')">✅ Done</div>
+  </div>
+  <div class="sec-header">
+    <div class="sec-title">${filtered.length} task${filtered.length!==1?'s':''}</div>
+    <button class="add-btn" onclick="openTaskModal()">＋ New Task</button>
+  </div>`;
+
+  if(!filtered.length) {
+    html += `<div class="empty-state"><div class="es-icon">✅</div><div class="es-text">No tasks here</div><div class="es-sub">All caught up!</div></div>`;
+  } else {
+    filtered.forEach(t => {
+      const proj = data.projects.find(p=>p.id===t.projectId);
+      html += `<div class="task-card ${t.done?'done':''}" onclick="openEditTask('${t.id}')">
+        <div class="task-check ${t.done?'checked':''}" onclick="event.stopPropagation();toggleTask('${t.id}')"></div>
+        <div class="task-body">
+          <div class="task-title" style="${t.done?'text-decoration:line-through':''}">${t.title}</div>
+          <div class="task-meta">
+            <span class="priority-badge p-${t.priority}">${pLabels[t.priority]||t.priority}</span>
+            ${proj?`<span class="tag tag-project">${proj.ref}</span>`:''}
+            ${t.scope?`<span class="tag tag-scope">${t.scope}</span>`:''}
+          </div>
+          ${t.due?`<div class="task-date">📅 Due: ${t.due}</div>`:''}
+          ${t.notes?`<div class="task-date" style="margin-top:3px">${t.notes.substring(0,60)}${t.notes.length>60?'…':''}</div>`:''}
+        </div>
+      </div>`;
+    });
+  }
+  return html;
+}
+
+// ─── SUMMARY TAB ───
+function renderSummary() {
+  const totalVal = data.projects.reduce((s,p)=>s+(parseFloat(p.total)||0),0);
+  const totalMEP = data.projects.reduce((s,p)=>s+(parseFloat(p.mep)||0),0);
+  const pendingTasks = data.tasks.filter(t=>!t.done).length;
+  const doneTasks = data.tasks.filter(t=>t.done).length;
+  const vhTasks = data.tasks.filter(t=>t.priority==='very-high'&&!t.done).length;
+
+  const statusGroups = {};
+  data.projects.forEach(p=>{ statusGroups[p.status]=(statusGroups[p.status]||0)+1; });
+
+  const scopeCount = {};
+  data.projects.forEach(p=>(p.scopes||[]).forEach(s=>{ scopeCount[s.type]=(scopeCount[s.type]||0)+1; }));
+
+  let html = `
+  <div class="summary-strip" style="grid-template-columns:1fr 1fr">
+    <div class="sum-card accent-card">
+      <div class="sum-label">Total Portfolio Value</div>
+      <div class="sum-value">${fmtAED(totalVal)}</div>
+    </div>
+    <div class="sum-card gold-card">
+      <div class="sum-label">Total MEP Value</div>
+      <div class="sum-value">${fmtAED(totalMEP)}</div>
+    </div>
+  </div>
+  <div class="summary-strip">
+    <div class="sum-card">
+      <div class="sum-label">Projects</div>
+      <div class="sum-value">${data.projects.length}</div>
+      <div class="sum-sub">${Object.entries(statusGroups).map(([k,v])=>`${v} ${k}`).join(' · ')}</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Tasks</div>
+      <div class="sum-value">${data.tasks.length}</div>
+      <div class="sum-sub">${pendingTasks} open · ${doneTasks} done · ${vhTasks} urgent</div>
+    </div>
+  </div>
+  <div class="sec-title" style="margin-bottom:10px">Project Breakdown</div>`;
+
+  data.projects.forEach(p => {
+    const scopes = p.scopes||[];
+    const tasks = data.tasks.filter(t=>t.projectId===p.id);
+    const openT = tasks.filter(t=>!t.done).length;
+    html += `<div class="sum-card" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <div>
+          <div style="font-size:14px;font-weight:700">${p.name}</div>
+          <div class="project-ref" style="margin-top:3px">${p.ref}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:11px;color:var(--text-muted)">Status</div>
+          <div style="font-size:12px;font-weight:600;color:var(--green)">${p.status}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+        <div class="pv-item"><div class="pv-label">Project Value</div><div class="pv-val">${fmtAED(p.total)}</div></div>
+        <div class="pv-item"><div class="pv-label">MEP Value</div><div class="pv-val">${fmtAED(p.mep)}</div></div>
+      </div>
+      <div class="stats-row">
+        ${scopes.length?`<div class="stat-pill"><strong>${scopes.length}</strong> scope${scopes.length>1?'s':''}</div>`:''}
+        ${tasks.length?`<div class="stat-pill"><strong>${openT}</strong> open tasks</div>`:''}
+        ${p.client?`<div class="stat-pill">${p.client}</div>`:''}
+      </div>
+      ${scopes.length?`<div style="display:flex;gap:4px;flex-wrap:wrap">${scopes.map(s=>`<div style="font-size:11px;background:var(--surface2);border:1px solid var(--border);padding:3px 8px;border-radius:10px">${getScopeIcon(s.type)} ${s.type}</div>`).join('')}</div>`:''}
+    </div>`;
+  });
+
+  if(Object.keys(scopeCount).length) {
+    html += `<div class="sec-title" style="margin-top:16px;margin-bottom:10px">Scope Distribution</div>`;
+    Object.entries(scopeCount).sort((a,b)=>b[1]-a[1]).forEach(([name,count]) => {
+      const pct = Math.round(count/data.projects.length*100);
+      html += `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div style="font-size:18px;width:28px">${getScopeIcon(name)}</div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:600;margin-bottom:4px">${name} <span style="color:var(--text-muted);font-weight:400">(${count})</span></div>
+          <div style="height:5px;background:var(--surface2);border-radius:3px;overflow:hidden">
+            <div style="height:100%;width:${pct}%;background:var(--accent);border-radius:3px"></div>
+          </div>
+        </div>
+      </div>`;
+    });
+  }
+  return html;
+}
+
+// ══════════════════════════════════════════════
+// INTERACTIONS
+// ══════════════════════════════════════════════
+function switchTab(tab, el) {
+  currentTab = tab;
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function fabAction() {
+  if(currentTab==='tasks') openTaskModal();
+  else openProjectModal();
+}
+
+function toggleProject(id) {
+  const card = document.getElementById('pcard-'+id);
+  card.classList.toggle('expanded');
+}
+
+function switchInnerTab(projectId, tab) {
+  ['scopes','tasks','info'].forEach(t => {
+    const tabEl = document.getElementById(`itab-${t}-${projectId}`);
+    const panEl = document.getElementById(`ipanel-${t}-${projectId}`);
+    if(tabEl) tabEl.classList.toggle('active', t===tab);
+    if(panEl) panEl.classList.toggle('active', t===tab);
+  });
+}
+
+function toggleScopeItem(id) {
+  const item = document.getElementById('si-'+id);
+  const det = document.getElementById('sdetail-'+id);
+  const chev = document.getElementById('sc-chev-'+id);
+  if(!item||!det) return;
+  const exp = det.style.display==='block';
+  det.style.display = exp?'none':'block';
+  if(chev) chev.style.transform = exp?'':'rotate(90deg)';
+}
+
+function setTaskFilter(f) {
+  taskFilter = f;
+  render();
+}
+
+function toggleTask(id) {
+  const t = data.tasks.find(x=>x.id===id);
+  if(t) { t.done=!t.done; save(); render(); }
+}
+
+// ─── PROJECT MODAL ───
+function openProjectModal() {
+  editingProjectId = null;
+  document.getElementById('projectModalTitle').textContent = 'New Project';
+  document.getElementById('pDeleteBtn').style.display='none';
+  ['pName','pRef','pTotal','pMep','pClient','pLocation','pNotes'].forEach(id=>{
+    document.getElementById(id).value='';
+  });
+  document.getElementById('pStatus').value='Active';
+  openModal('projectModal');
+}
+
+function openEditProject(id) {
+  const p = data.projects.find(x=>x.id===id);
+  if(!p) return;
+  editingProjectId = id;
+  document.getElementById('projectModalTitle').textContent = 'Edit Project';
+  document.getElementById('pDeleteBtn').style.display='block';
+  document.getElementById('pName').value=p.name||'';
+  document.getElementById('pRef').value=p.ref||'';
+  document.getElementById('pTotal').value=p.total||'';
+  document.getElementById('pMep').value=p.mep||'';
+  document.getElementById('pClient').value=p.client||'';
+  document.getElementById('pLocation').value=p.location||'';
+  document.getElementById('pStatus').value=p.status||'Active';
+  document.getElementById('pNotes').value=p.notes||'';
+  openModal('projectModal');
+}
+
+function saveProject() {
+  const name = document.getElementById('pName').value.trim();
+  const ref = document.getElementById('pRef').value.trim();
+  if(!name||!ref) { alert('Project Name and Ref No are required.'); return; }
+  if(editingProjectId) {
+    const p = data.projects.find(x=>x.id===editingProjectId);
+    Object.assign(p, {name,ref,total:document.getElementById('pTotal').value,mep:document.getElementById('pMep').value,client:document.getElementById('pClient').value,location:document.getElementById('pLocation').value,status:document.getElementById('pStatus').value,notes:document.getElementById('pNotes').value});
+  } else {
+    data.projects.push({id:uid(),name,ref,total:document.getElementById('pTotal').value,mep:document.getElementById('pMep').value,client:document.getElementById('pClient').value,location:document.getElementById('pLocation').value,status:document.getElementById('pStatus').value,notes:document.getElementById('pNotes').value,scopes:[]});
+  }
+  save(); closeModal('projectModal'); render();
+}
+
+function deleteProjectConfirm() {
+  if(!confirm('Delete this project and all its data?')) return;
+  data.projects = data.projects.filter(p=>p.id!==editingProjectId);
+  data.tasks = data.tasks.filter(t=>t.projectId!==editingProjectId);
+  save(); closeModal('projectModal'); render();
+}
+
+// ─── SCOPE MODAL ───
+function openScopeModal(projectId) {
+  scopeTargetProjectId = projectId;
+  selectedScopeType = null;
+  document.querySelectorAll('.scope-opt').forEach(o=>o.classList.remove('selected'));
+  document.getElementById('customScopeInput').value='';
+  document.getElementById('scopeParamsSection').style.display='none';
+  openModal('scopeModal');
+}
+
+function selectScope(el) {
+  document.querySelectorAll('.scope-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedScopeType = el.dataset.scope;
+  renderScopeParams(selectedScopeType);
+}
+
+function addCustomScope() {
+  const val = document.getElementById('customScopeInput').value.trim();
+  if(!val) return;
+  selectedScopeType = val;
+  document.querySelectorAll('.scope-opt').forEach(o=>o.classList.remove('selected'));
+  renderScopeParams(val);
+}
+
+function renderScopeParams(type) {
+  const fields = SCOPE_FIELDS[type]||[];
+  const sec = document.getElementById('scopeParamsSection');
+  const container = document.getElementById('scopeParamFields');
+  document.getElementById('scopeParamsTitle').textContent = type + ' Details';
+  if(!fields.length) {
+    // Offer generic fields
+    container.innerHTML = `<div class="field-group"><label class="field-label">Custom Label (optional)</label><input type="text" class="field-input" id="spCustomLabel" placeholder="e.g. Main Pool, Tower B..."></div>`;
+    sec.style.display='block'; return;
+  }
+  container.innerHTML = `<div class="field-group"><label class="field-label">Custom Label (optional)</label><input type="text" class="field-input" id="spCustomLabel" placeholder="e.g. Main Pool, Tower B..."></div>` +
+    fields.map(f=>`<div class="field-group"><label class="field-label">${f.label}</label><input type="${f.type}" class="field-input sp-param" data-key="${f.key}" placeholder="${f.label}"></div>`).join('');
+  sec.style.display='block';
+}
+
+function saveScope() {
+  if(!selectedScopeType) { alert('Please select a scope type.'); return; }
+  const proj = data.projects.find(p=>p.id===scopeTargetProjectId);
+  if(!proj) return;
+  const params = {};
+  document.querySelectorAll('.sp-param').forEach(inp=>{
+    if(inp.value.trim()) params[inp.dataset.key]=inp.value.trim();
+  });
+  const customLabel = document.getElementById('spCustomLabel') ? document.getElementById('spCustomLabel').value.trim() : '';
+  if(!proj.scopes) proj.scopes=[];
+  proj.scopes.push({id:uid(),type:selectedScopeType,customLabel,params});
+  save(); closeModal('scopeModal'); render();
+  // Re-expand the project card
+  setTimeout(()=>{ const card=document.getElementById('pcard-'+scopeTargetProjectId); if(card&&!card.classList.contains('expanded'))card.classList.add('expanded'); },50);
+}
+
+function deleteScope(projectId, scopeId) {
+  const proj = data.projects.find(p=>p.id===projectId);
+  if(!proj) return;
+  proj.scopes = proj.scopes.filter(s=>s.id!==scopeId);
+  save(); render();
+}
+
+// ─── SCOPE DETAIL MODAL ───
+function openScopeDetailModal(projectId, scopeId) {
+  editingScopeProjectId = projectId;
+  editingScopeId = scopeId;
+  const proj = data.projects.find(p=>p.id===projectId);
+  const scope = proj?.scopes?.find(s=>s.id===scopeId);
+  if(!scope) return;
+  document.getElementById('scopeDetailTitle').textContent = getScopeIcon(scope.type) + ' ' + scope.type;
+  const fields = SCOPE_FIELDS[scope.type] || [];
+  let html = '';
+  if(fields.length) {
+    fields.forEach(f=>{
+      html += `<div class="field-group"><label class="field-label">${f.label}</label><input type="${f.type}" class="field-input sd-param" data-key="${f.key}" value="${scope.params[f.key]||''}"></div>`;
+    });
+  } else {
+    // Generic: show existing params + add new
+    Object.entries(scope.params||{}).forEach(([k,v])=>{
+      html += `<div class="field-group"><label class="field-label">${k}</label><input type="text" class="field-input sd-param" data-key="${k}" value="${v}"></div>`;
+    });
+    html += `<div class="section-divider">Add Parameter</div>
+      <div class="field-row">
+        <div class="field-group"><label class="field-label">Parameter Name</label><input type="text" class="field-input" id="sdNewKey" placeholder="Name"></div>
+        <div class="field-group"><label class="field-label">Value</label><input type="text" class="field-input" id="sdNewVal" placeholder="Value"></div>
+      </div>
+      <button class="btn-secondary" onclick="addScopeParam()" style="margin-top:0;margin-bottom:12px">＋ Add Parameter</button>`;
+  }
+  html += `<div class="field-group"><label class="field-label">Custom Label</label><input type="text" class="field-input" id="sdCustomLabel" value="${scope.customLabel||''}"></div>`;
+  html += `<button class="btn-primary" onclick="saveScopeDetails()">Save Details</button><button class="btn-secondary" onclick="closeModal('scopeDetailModal')">Cancel</button>`;
+  document.getElementById('scopeDetailBody').innerHTML = html;
+  openModal('scopeDetailModal');
+}
+
+function addScopeParam() {
+  const k = document.getElementById('sdNewKey').value.trim();
+  const v = document.getElementById('sdNewVal').value.trim();
+  if(!k) return;
+  const proj = data.projects.find(p=>p.id===editingScopeProjectId);
+  const scope = proj?.scopes?.find(s=>s.id===editingScopeId);
+  if(!scope) return;
+  scope.params[k]=v;
+  save();
+  openScopeDetailModal(editingScopeProjectId, editingScopeId);
+}
+
+function saveScopeDetails() {
+  const proj = data.projects.find(p=>p.id===editingScopeProjectId);
+  const scope = proj?.scopes?.find(s=>s.id===editingScopeId);
+  if(!scope) return;
+  document.querySelectorAll('.sd-param').forEach(inp=>{ scope.params[inp.dataset.key]=inp.value.trim(); });
+  const cl = document.getElementById('sdCustomLabel');
+  if(cl) scope.customLabel=cl.value.trim();
+  save(); closeModal('scopeDetailModal'); render();
+}
+
+// ─── TASK MODAL ───
+function openTaskModal() {
+  editingTaskId = null;
+  document.getElementById('taskModalTitle').textContent = 'New Task';
+  document.getElementById('tDeleteBtn').style.display='none';
+  document.getElementById('tTitle').value='';
+  document.getElementById('tDue').value='';
+  document.getElementById('tNotes').value='';
+  selectedPriority='very-high';
+  document.querySelectorAll('.priority-option').forEach(o=>o.classList.toggle('selected',o.dataset.p===selectedPriority));
+  populateProjectSelect();
+  document.getElementById('tScope').innerHTML='<option value="">— None —</option>';
+  openModal('taskModal');
+}
+
+function openTaskModalForProject(projectId) {
+  openTaskModal();
+  document.getElementById('tProject').value = projectId;
+  updateTaskScopeOptions();
+}
+
+function openEditTask(id) {
+  const t = data.tasks.find(x=>x.id===id);
+  if(!t) return;
+  editingTaskId = id;
+  document.getElementById('taskModalTitle').textContent = 'Edit Task';
+  document.getElementById('tDeleteBtn').style.display='block';
+  document.getElementById('tTitle').value=t.title||'';
+  document.getElementById('tDue').value=t.due||'';
+  document.getElementById('tNotes').value=t.notes||'';
+  selectedPriority=t.priority||'moderate';
+  document.querySelectorAll('.priority-option').forEach(o=>o.classList.toggle('selected',o.dataset.p===selectedPriority));
+  populateProjectSelect();
+  document.getElementById('tProject').value=t.projectId||'';
+  updateTaskScopeOptions();
+  setTimeout(()=>{ document.getElementById('tScope').value=t.scope||''; },10);
+  openModal('taskModal');
+}
+
+function populateProjectSelect() {
+  const sel = document.getElementById('tProject');
+  sel.innerHTML = '<option value="">— Select Project —</option>' +
+    data.projects.map(p=>`<option value="${p.id}">${p.ref} — ${p.name}</option>`).join('');
+}
+
+function updateTaskScopeOptions() {
+  const pid = document.getElementById('tProject').value;
+  const proj = data.projects.find(p=>p.id===pid);
+  const scopes = proj?.scopes||[];
+  document.getElementById('tScope').innerHTML = '<option value="">— None —</option>' +
+    scopes.map(s=>`<option value="${s.type}${s.customLabel?' · '+s.customLabel:''}">${getScopeIcon(s.type)} ${s.type}${s.customLabel?' · '+s.customLabel:''}</option>`).join('');
+}
+
+function selectPriority(el) {
+  selectedPriority = el.dataset.p;
+  document.querySelectorAll('.priority-option').forEach(o=>o.classList.toggle('selected',o===el));
+}
+
+function saveTask() {
+  const title = document.getElementById('tTitle').value.trim();
+  if(!title) { alert('Task title is required.'); return; }
+  const obj = {
+    title,
+    projectId: document.getElementById('tProject').value,
+    scope: document.getElementById('tScope').value,
+    priority: selectedPriority,
+    due: document.getElementById('tDue').value,
+    notes: document.getElementById('tNotes').value.trim(),
+  };
+  if(editingTaskId) {
+    const t = data.tasks.find(x=>x.id===editingTaskId);
+    Object.assign(t, obj);
+  } else {
+    data.tasks.push({id:uid(),done:false,createdAt:new Date().toISOString(),...obj});
+  }
+  save(); closeModal('taskModal'); render();
+}
+
+function deleteTaskConfirm() {
+  if(!confirm('Delete this task?')) return;
+  data.tasks = data.tasks.filter(t=>t.id!==editingTaskId);
+  save(); closeModal('taskModal'); render();
+}
+
+// ─── MODAL HELPERS ───
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow='';
+}
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if(e.target===this) closeModal(this.id);
+  });
+});
+
+// ─── EXPORT / IMPORT ───
+function exportData() {
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download='wim_projecthub_backup.json';
+  a.click(); URL.revokeObjectURL(url);
+}
+function importData() {
+  const input = document.createElement('input');
+  input.type='file'; input.accept='.json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const imported = JSON.parse(ev.target.result);
+        if(!imported.projects||!imported.tasks) throw new Error('Invalid format');
+        data = imported; save(); render();
+        alert('Data imported successfully!');
+      } catch(err) { alert('Import failed: invalid file.'); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+// ─── INIT ───
+load();
+render();
+</script>
+</body>
+</html>
